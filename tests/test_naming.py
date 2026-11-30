@@ -20,7 +20,7 @@ def _load_module(name: str, path: Path):
 
 naming = _load_module(
     "tapo_ir_naming",
-    ROOT / "custom_components" / "tapo_ir" / "naming.py",
+    ROOT / "custom_components" / "tapo_ir_lite" / "naming.py",
 )
 
 

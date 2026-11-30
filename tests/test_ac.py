@@ -19,7 +19,7 @@ def _load_module(name: str, path: Path):
 
 ac = _load_module(
     "tapo_ir_ac",
-    ROOT / "custom_components" / "tapo_ir" / "ac.py",
+    ROOT / "custom_components" / "tapo_ir_lite" / "ac.py",
 )
 
 

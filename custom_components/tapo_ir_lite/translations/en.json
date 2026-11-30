@@ -1,0 +1,70 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Choose a Tapo IR hub",
+        "description": "Pick a Tapo H1xx hub that the core TP-Link integration has already loaded. Tapo IR Lite reuses that session, stores no credentials and can only transmit stored IR keys.",
+        "data": {
+          "tplink_entry_id": "Hub"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure Tapo IR Lite",
+        "description": "Choose the same TP-Link hub again.",
+        "data": {
+          "tplink_entry_id": "Hub"
+        }
+      }
+    },
+    "error": {
+      "shared_hub_unavailable": "The selected core TP-Link hub is no longer loaded."
+    },
+    "abort": {
+      "already_configured": "This Tapo IR hub is already configured.",
+      "no_shared_hub": "No Tapo IR hub with stored remotes is loaded by the TP-Link integration. Add the H1xx hub to the TP-Link integration first.",
+      "reconfigure_successful": "Tapo IR Lite was reconfigured successfully.",
+      "wrong_hub": "The selected connection belongs to a different hub."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Tapo IR Lite options",
+        "description": "Set how often cached remotes are re-read (no extra hub traffic) and optional JSON device-name overrides.",
+        "data": {
+          "scan_interval": "Refresh interval (seconds)",
+          "name_overrides": "Name overrides (JSON, optional)"
+        }
+      }
+    },
+    "error": {
+      "invalid_overrides": "Name overrides must be a JSON object mapping device IDs to names."
+    }
+  },
+  "entity": {
+    "button": {
+      "rescan_devices": {
+        "name": "Rescan devices"
+      }
+    },
+    "sensor": {
+      "discovered_devices": {
+        "name": "Discovered devices"
+      },
+      "last_scan": {
+        "name": "Last scan"
+      }
+    },
+    "climate": {
+      "air_conditioner": {
+        "name": "Air conditioner"
+      }
+    }
+  },
+  "issues": {
+    "shared_parent_unavailable": {
+      "title": "TP-Link hub unavailable",
+      "description": "Tapo IR Lite cannot read {hub} because its owning TP-Link integration entry is unavailable. Check the hub's power and network connection, then reload the TP-Link entry. Entities recover automatically when the parent hub becomes available."
+    }
+  }
+}

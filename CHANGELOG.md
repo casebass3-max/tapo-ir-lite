@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.1.0 - 2026-11-30
+
+First release of Tapo IR Lite, a reduced fork of Loadst0ne/tapo-ir-hub 2.1.0
+(commit 39a6203).
+
+### Changed
+
+- Renamed the integration domain to `tapo_ir_lite`.
+- Shared TP-Link session is the only connection mode; the config flow aborts
+  when no shared hub is loaded instead of asking for credentials.
+- Polling reads the core TP-Link coordinator's cached children and never
+  forces it to refresh. Default re-read interval is 60 seconds.
+- Child requests are allow-listed to `sendIrCmdById` and `sendIrCmdByStatus`
+  and are never retried.
+- `remote.send_command` accepts 1-20 repeats and a 0-5 second delay.
+
+### Removed
+
+- Direct connection mode, reauthentication and the `plugp100` requirement.
+- Admin websocket API, bundled control card and optional Lovelace card.
+- Remote/key creation, editing, renaming, learning and deletion.
+- Legacy `tplink_ir` sidecar entity migration.
+
+## Upstream history (Loadst0ne/tapo-ir-hub)
+
 ## 2.1.0 - 2026-09-05
 
 ### Fixed

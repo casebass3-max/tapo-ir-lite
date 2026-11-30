@@ -20,7 +20,7 @@ def _load_module(name: str, path: Path):
 
 protocol = _load_module(
     "tapo_ir_protocol",
-    ROOT / "custom_components" / "tapo_ir" / "protocol.py",
+    ROOT / "custom_components" / "tapo_ir_lite" / "protocol.py",
 )
 
 

@@ -1,4 +1,4 @@
-"""Data coordinator and mutation facade for one Tapo IR hub."""
+"""Data coordinator for one shared Tapo IR hub."""
 from __future__ import annotations
 
 import asyncio
@@ -8,26 +8,24 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .api import TapoIrApi, TapoIrAuthError, TapoIrError
 from .const import DOMAIN, REPAIR_SHARED_PARENT_UNAVAILABLE
-from .manager import IRTransactionManager
+from .errors import TapoIrError
 
 _LOGGER = logging.getLogger(__name__)
 
 
 class TapoIrCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
-    """Poll one hub while all writes remain serialized by its API adapter."""
+    """Re-read cached remotes from the core TP-Link session and send keys."""
 
     def __init__(
         self,
         hass: HomeAssistant,
         entry: ConfigEntry,
-        api: TapoIrApi | Any,
+        api: Any,
         scan_interval: int,
     ) -> None:
         super().__init__(
@@ -39,7 +37,6 @@ class TapoIrCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
             always_update=True,
         )
         self.api = api
-        self.manager = IRTransactionManager(hass, api, entry.entry_id)
         self._ac_lock = asyncio.Lock()
         self.last_scan: datetime | None = None
 
@@ -61,8 +58,6 @@ class TapoIrCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
     async def _async_update_data(self) -> dict[str, dict[str, Any]]:
         try:
             devices = await self.api.async_enumerate()
-        except TapoIrAuthError as err:
-            raise ConfigEntryAuthFailed(str(err)) from err
         except TapoIrError as err:
             self._async_report_parent_unavailable()
             raise UpdateFailed(str(err)) from err
@@ -76,8 +71,6 @@ class TapoIrCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
 
     def _async_report_parent_unavailable(self) -> None:
         """Create one actionable issue for a failed shared parent."""
-        if self.identifier_domain != "tplink":
-            return
         ir.async_create_issue(
             self.hass,
             DOMAIN,
@@ -131,20 +124,3 @@ class TapoIrCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
         updated_device["ac_state"] = state
         updated[device_id] = updated_device
         self.async_set_updated_data(updated)
-
-    async def async_refresh_after_mutation(self) -> None:
-        """Refresh entities after a verified hub mutation."""
-        await self.async_refresh()
-        if not self.last_update_success:
-            raise UpdateFailed(
-                "The hub write completed, but entity refresh failed. "
-                "Rescan before retrying the write."
-            ) from self.last_exception
-
-    async def async_shutdown(self) -> None:
-        """Close only resources owned by this integration."""
-        await super().async_shutdown()
-        try:
-            await self.manager.async_shutdown()
-        finally:
-            await self.api.async_close()

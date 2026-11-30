@@ -1,0 +1,13 @@
+{
+  "domain": "tapo_ir_lite",
+  "name": "Tapo IR Lite",
+  "codeowners": ["@casebass3-max"],
+  "config_flow": true,
+  "dependencies": ["tplink"],
+  "documentation": "https://github.com/casebass3-max/tapo-ir-lite",
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/casebass3-max/tapo-ir-lite/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

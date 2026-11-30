@@ -1,13 +1,8 @@
-# Tapo IR Hub
+# Tapo IR Lite
 
-Local control and management for Tapo H1xx IR hubs.
+Send-only buttons, remotes and AC climate for IR remotes stored on a Tapo
+H1xx hub, reusing the core TP-Link integration session.
 
-- Credential-free shared TP-Link session mode
-- Direct mode compatible with plugp100 5.1, 5.2, and 6.0
-- Readable remote and button entity names
-- Standard remote entities and conservative AC climate support
-- Bundled Tapo IR Control Panel card for safe code editing and learning
-- Verified create, update, rename, learn, and delete transactions
-
-The utility card never transmits IR. It captures and edits codes only, and
-requires an explicit save before changing hub data.
+- No stored credentials, no third-party Python packages
+- Can only transmit stored keys; cannot change hub data
+- Fork of Loadst0ne/tapo-ir-hub 2.1.0 (MIT)

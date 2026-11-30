@@ -13,6 +13,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .button import child_device_info
+from .const import MAX_DELAY_SECS, MAX_REPEATS
 from .coordinator import TapoIrCoordinator
 from .naming import slugify
 
@@ -103,8 +104,12 @@ class TapoIrRemote(CoordinatorEntity[TapoIrCoordinator], RemoteEntity):
     ) -> None:
         repeats = int(kwargs.get("num_repeats", 1))
         delay = float(kwargs.get("delay_secs", 0.4))
-        if repeats < 1 or not math.isfinite(delay) or delay < 0:
-            raise HomeAssistantError("Repeats must be positive and delay non-negative")
+        if not 1 <= repeats <= MAX_REPEATS:
+            raise HomeAssistantError(f"num_repeats must be between 1 and {MAX_REPEATS}")
+        if not math.isfinite(delay) or not 0 <= delay <= MAX_DELAY_SECS:
+            raise HomeAssistantError(
+                f"delay_secs must be between 0 and {MAX_DELAY_SECS}"
+            )
         if kwargs.get("hold_secs", 0):
             raise HomeAssistantError("Holding IR commands is not supported")
         commands = [command] if isinstance(command, str) else list(command)

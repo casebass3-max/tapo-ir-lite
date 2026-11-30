@@ -1,4 +1,4 @@
-"""Redacted diagnostics for Tapo IR Hub."""
+"""Redacted diagnostics for Tapo IR Lite."""
 from __future__ import annotations
 
 from typing import Any
@@ -7,23 +7,18 @@ from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant
 
-from .const import (
-    CONF_PASSWORD,
-    CONF_USERNAME,
-    DOMAIN,
-)
+from .const import DOMAIN
 from .coordinator import TapoIrCoordinator
 
 _TO_REDACT = {
-    CONF_PASSWORD,
-    CONF_USERNAME,
+    "password",
+    "username",
     "credentials",
     "credentials_hash",
     "device_id",
     "host",
     "mac",
     "pulse",
-    "legacy_entity_ids",
     "name_overrides",
 }
 
@@ -123,7 +118,6 @@ async def async_get_config_entry_diagnostics(
                 if coordinator.last_scan is not None
                 else None
             ),
-            "connection_mode": entry.data.get("connection_mode", "direct"),
             "remote_count": len(coordinator.data or {}),
         },
         "parent_tplink": parent,
