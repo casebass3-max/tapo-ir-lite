@@ -145,7 +145,8 @@ def load_runtime():
     module("voluptuous", Schema=lambda value: value,
            Required=lambda value, **kwargs: value, Optional=lambda value, **kwargs: value,
            All=lambda *args: args, Length=Mock(), Coerce=Mock(), Range=Mock())
-    module("homeassistant.helpers.config_validation", string=str, boolean=bool, ensure_list=list)
+    module("homeassistant.helpers.config_validation", string=str, boolean=bool, ensure_list=list,
+           config_entry_only_config_schema=lambda domain: {"domain": domain})
     modules = {
         name: importlib.import_module(f"{PACKAGE}.{name}")
         for name in ("errors", "parsing", "shared_api", "coordinator", "button", "remote", "climate", "config_flow")
@@ -168,7 +169,7 @@ def shared_runtime(children=(), healthy=True):
     parent = SimpleNamespace(device=hub, last_update_success=healthy,
                              async_refresh=AsyncMock(), async_request_refresh=AsyncMock())
     entry = SimpleNamespace(state=EntryState.LOADED, runtime_data=SimpleNamespace(parent_coordinator=parent),
-                            title="Hub", entry_id="core")
+                            title="Hub", entry_id="core", unique_id=None)
     hass = SimpleNamespace(config_entries=SimpleNamespace(async_get_entry=lambda _: entry))
     return hass, parent
 
@@ -208,6 +209,26 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         api = runtime.shared_api.TapoIrSharedApi(hass, "core")
         with self.assertRaises(runtime.errors.TapoIrConnectionError):
             await api.async_get_raw_devices()
+
+    async def test_send_refused_while_parent_unhealthy(self):
+        query = AsyncMock(return_value={})
+        hass, _parent = shared_runtime([ir_child(query=query)], healthy=False)
+        api = runtime.shared_api.TapoIrSharedApi(hass, "core")
+        with self.assertRaises(runtime.errors.TapoIrConnectionError):
+            await api.async_fire("remote", "power")
+        query.assert_not_awaited()
+
+    async def test_hub_identity_matches_between_flow_and_runtime(self):
+        hass, parent = shared_runtime([ir_child()])
+        parent.device.device_id = "attr-id"
+        parent.device._info = {"device_id": "info-id"}
+        entry = hass.config_entries.async_get_entry("core")
+        hass.config_entries.async_entries = lambda _domain: [entry]
+        api = runtime.shared_api.TapoIrSharedApi(hass, "core")
+        await api.async_connect()
+        hubs = runtime.shared_api.discover_shared_hubs(hass)
+        self.assertEqual(hubs[0].hub_id, api.hub_id)
+        self.assertEqual(api.hub_id, "attr-id")
 
     async def test_fire_sends_only_stored_key_once(self):
         query = AsyncMock(return_value={})
@@ -328,6 +349,8 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
                        {"delay_secs": -1}, {"delay_secs": float("inf")}):
             with self.subTest(kwargs=kwargs), self.assertRaises(HAError):
                 await remote.async_send_command(["power"], **kwargs)
+        with self.assertRaises(HAError):
+            await remote.async_send_command(["power"] * 2, num_repeats=16)
         coordinator.async_fire.assert_not_awaited()
 
     async def test_climate_unknown_and_combined_mode_temperature(self):

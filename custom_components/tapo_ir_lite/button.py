@@ -147,7 +147,7 @@ class TapoIrKeyButton(CoordinatorEntity[TapoIrCoordinator], ButtonEntity):
 class TapoIrRescanButton(
     CoordinatorEntity[TapoIrCoordinator], ButtonEntity
 ):
-    """Force an immediate read-only refresh."""
+    """Re-read the core TP-Link integration's cached remotes now."""
 
     _attr_has_entity_name = True
     _attr_translation_key = "rescan_devices"

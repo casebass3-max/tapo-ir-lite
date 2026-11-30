@@ -44,7 +44,7 @@
   "entity": {
     "button": {
       "rescan_devices": {
-        "name": "Rescan devices"
+        "name": "Re-read remotes"
       }
     },
     "sensor": {

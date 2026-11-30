@@ -42,6 +42,18 @@ def _runtime_hub(entry: ConfigEntry) -> tuple[Any, Any]:
     return coordinator, hub
 
 
+def _hub_id(hub: Any, fallback: str) -> str:
+    """Match the identifier the core TP-Link integration uses for the hub."""
+    info = getattr(hub, "_info", None) or {}
+    return str(
+        getattr(hub, "device_id", None)
+        or info.get("device_id")
+        or info.get("mac")
+        or getattr(hub, "mac", None)
+        or fallback
+    )
+
+
 def _ir_children(hub: Any) -> list[Any]:
     return [
         child
@@ -62,12 +74,7 @@ def discover_shared_hubs(hass: HomeAssistant) -> list[SharedHub]:
             continue
         if not _ir_children(hub):
             continue
-        hub_id = str(
-            getattr(hub, "device_id", None)
-            or getattr(hub, "mac", None)
-            or entry.unique_id
-            or entry.entry_id
-        )
+        hub_id = _hub_id(hub, entry.unique_id or entry.entry_id)
         name = (
             getattr(hub, "alias", None)
             or decode_vendor_text((getattr(hub, "_info", None) or {}).get("nickname"))
@@ -140,12 +147,7 @@ class TapoIrSharedApi:
         """Resolve the shared runtime and capture hub identity."""
         _, hub = self._healthy()
         info = getattr(hub, "_info", None) or {}
-        self.hub_id = str(
-            info.get("device_id")
-            or getattr(hub, "device_id", None)
-            or info.get("mac")
-            or self._tplink_entry_id
-        )
+        self.hub_id = _hub_id(hub, self._tplink_entry_id)
         self.hub_name = (
             getattr(hub, "alias", None)
             or decode_vendor_text(info.get("nickname"))
@@ -176,7 +178,7 @@ class TapoIrSharedApi:
         )
 
     def _child(self, device_id: str) -> Any:
-        _, hub = self._resolve()
+        _, hub = self._healthy()
         for child in _ir_children(hub):
             info = getattr(child, "_info", None) or {}
             if str(info.get("device_id") or getattr(child, "device_id", "")) == device_id:

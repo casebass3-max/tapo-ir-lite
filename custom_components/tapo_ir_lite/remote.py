@@ -13,7 +13,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .button import child_device_info
-from .const import MAX_DELAY_SECS, MAX_REPEATS
+from .const import MAX_DELAY_SECS, MAX_REPEATS, MAX_TOTAL_SENDS
 from .coordinator import TapoIrCoordinator
 from .naming import slugify
 
@@ -113,6 +113,10 @@ class TapoIrRemote(CoordinatorEntity[TapoIrCoordinator], RemoteEntity):
         if kwargs.get("hold_secs", 0):
             raise HomeAssistantError("Holding IR commands is not supported")
         commands = [command] if isinstance(command, str) else list(command)
+        if len(commands) * repeats > MAX_TOTAL_SENDS:
+            raise HomeAssistantError(
+                f"At most {MAX_TOTAL_SENDS} IR transmissions per call"
+            )
         resolved = [self._resolve_key(requested) for requested in commands]
         first = True
         for key_name in resolved:

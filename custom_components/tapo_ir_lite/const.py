@@ -30,6 +30,7 @@ MIN_SCAN_INTERVAL: Final = 30
 # Bounds for remote.send_command so a typo cannot transmit for minutes.
 MAX_REPEATS: Final = 20
 MAX_DELAY_SECS: Final = 5.0
+MAX_TOTAL_SENDS: Final = 30
 
 # Manufacturer/model strings shown in the device registry.
 MANUFACTURER: Final = "TP-Link"
